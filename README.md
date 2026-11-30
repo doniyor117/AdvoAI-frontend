@@ -4,6 +4,8 @@
 
 A modern, responsive legal chat interface with trilingual support (EN/UZ/RU), dark/light themes, an admin panel, and a premium glassmorphism design.
 
+▶️ **Demo video:** [AdvoAI — official walkthrough (1:48)](https://youtu.be/xKLQkc4rE1A)
+
 ---
 
 ## Quick Start
@@ -38,13 +40,17 @@ app/
 │   ├── page.tsx               # Dashboard (stats + system settings)
 │   ├── documents/page.tsx     # Document management (view/edit/delete)
 │   └── users/page.tsx         # User management (roles/ban/analytics)
-└── chat/[id]/page.tsx         # Dynamic chat session route
+├── chat/[id]/page.tsx         # Dynamic chat session route
+└── share/[token]/page.tsx     # Public read-only view of a shared chat
 
 components/
 ├── ChatArea.tsx               # Chat messages, input, dynamic greetings
 ├── Sidebar.tsx                # Session list, search, profile dropdown
 ├── InsightPanel.tsx           # Full document preview sidebar
-├── MessageBubble.tsx          # Individual message (markdown rendering)
+├── MessageBubble.tsx          # Message rendering, actions, variant switcher
+├── GeneratedFilesPanel.tsx    # List of every file generated in the chat
+├── ShareChatModal.tsx         # Create / revoke a public share link
+├── SharedChatView.tsx         # Read-only renderer for shared chats
 ├── SettingsModal.tsx          # Theme + account settings modal
 ├── ThemeProvider.tsx          # next-themes wrapper
 └── ui/                        # shadcn/ui primitives (10 components)
@@ -54,7 +60,8 @@ contexts/
 └── LanguageContext.tsx         # i18n context (EN/UZ/RU)
 
 hooks/
-├── useChatManager.ts          # Chat logic, API calls, citation handling
+├── useChatManager.ts          # Chat logic, SSE stream consumption, citations
+├── useInstallPrompt.ts        # PWA install button (beforeinstallprompt)
 ├── useSessions.ts             # Session CRUD (API for auth, localStorage for guests)
 └── use-mobile.ts              # Responsive breakpoint detection
 ```
@@ -74,6 +81,21 @@ hooks/
 │ Profile  │  Citation Buttons      │  (Markdown)  │
 └──────────┴────────────────────────┴──────────────┘
 ```
+
+### Streamed Answers
+
+Answers arrive over Server-Sent Events. While the backend works, the message shows live status ("searching the legal corpus", "searching the web", "drafting"), then the answer is revealed word by word with a small generating indicator, followed by its verified sources.
+
+### Message Actions
+
+- **Redo** — regenerate an answer; earlier versions are kept and can be switched between with a ◀ 1/2 ▶ control.
+- **Edit** — edit your latest question and get a fresh answer for it.
+- **Copy**, **Read aloud** (Web Speech API, in the active UI language), 👍/👎 feedback, and **Report legal issue**.
+
+### Share Chat & Files
+
+- **Share chat** — generates a public, login-free link (`/share/[token]`) showing the conversation up to the moment it was shared. Links can be revoked at any time.
+- **Files panel** — every contract or document the assistant generated in a chat, in one downloadable list.
 
 ### Dynamic Greetings
 
