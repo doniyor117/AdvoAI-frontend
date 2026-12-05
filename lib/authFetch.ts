@@ -166,12 +166,12 @@ export async function authFetch(
     }
 
     // IMPORTANT: do NOT use credentials: 'include'.
-    // The backend is cross-origin (Hugging Face), and HF's edge proxy answers
-    // CORS preflight (OPTIONS) WITHOUT `Access-Control-Allow-Credentials: true`.
-    // A credentialed request therefore fails the preflight and never reaches the
-    // app ("Failed to fetch"). By omitting credentials we send a normal CORS
-    // request that the proxy's preflight allows, and authenticate purely via the
-    // Bearer token above. The HttpOnly cookie is not usable cross-origin anyway.
+    // The backend is cross-origin (Railway; originally a Hugging Face Space,
+    // whose edge proxy answered CORS preflight WITHOUT
+    // `Access-Control-Allow-Credentials: true`, so credentialed requests failed
+    // with "Failed to fetch"). Omitting credentials and authenticating purely via
+    // the Bearer token above works behind any host's proxy, so keep it that way.
+    // The HttpOnly cookie is not usable cross-origin anyway.
     const res = await fetch(url, {
         ...options,
         headers,
